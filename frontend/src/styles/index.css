@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
+  color-scheme: dark;
   /* Color Palette (Slate/Indigo/Violet Theme) */
   --primary-hue: 250;
   --primary: hsl(var(--primary-hue), 85%, 60%);
@@ -118,6 +119,27 @@ button, input, select, textarea {
   outline: none;
   font: inherit;
   color: inherit;
+}
+
+select {
+  color-scheme: dark;
+  background-color: #141419;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+select option,
+select optgroup {
+  background-color: #141419;
+  color: #f4f4f5;
+}
+
+[data-theme="light"] select,
+[data-theme="light"] select option,
+[data-theme="light"] select optgroup {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
 /* Core Layout Grids */

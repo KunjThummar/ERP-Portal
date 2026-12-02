@@ -17,6 +17,7 @@ const { updateEmployee } = require('../controllers/employee/updateEmployee');
 const { deleteEmployee } = require('../controllers/employee/deleteEmployee');
 const { addSalary } = require('../controllers/employee/addSalary');
 const { fetchSalaryHistory } = require('../controllers/employee/fetchSalaryHistory');
+const { fetchAllSalaries } = require('../controllers/employee/fetchAllSalaries');
 const { addLeave } = require('../controllers/employee/addLeave');
 const { fetchLeave } = require('../controllers/employee/fetchLeave');
 const { fetchAllLeaves } = require('../controllers/employee/fetchAllLeaves');
@@ -34,6 +35,7 @@ router.get('/fetchemployee/:id', authMiddleware, fetchEmployee);
 router.put('/updateemployee/:id', authMiddleware, checkAdmin, updateEmployee);
 router.delete('/deleteemployee/:id', authMiddleware, checkAdmin, deleteEmployee);
 router.post('/addsalary', authMiddleware, checkAdmin, addSalary);
+router.get('/fetchallsalaries', authMiddleware, checkAdmin, fetchAllSalaries);
 router.get('/fetchsalaryhistory/:employeeId', authMiddleware, fetchSalaryHistory);
 
 

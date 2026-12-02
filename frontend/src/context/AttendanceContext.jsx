@@ -21,6 +21,21 @@ export const AttendanceProvider = ({ children }) => {
     }
   }, []);
 
+  const fetchAttendanceByDate = useCallback(async (date) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await attendanceService.fetchAttendanceByDate(date);
+      setAttendanceRecords(data.records || []);
+      return data.records || [];
+    } catch (err) {
+      setError(err.message);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const markAttendance = async (attendanceRecordsData) => {
     setLoading(true);
     setError(null);
@@ -42,6 +57,7 @@ export const AttendanceProvider = ({ children }) => {
         loading,
         error,
         fetchAttendance,
+        fetchAttendanceByDate,
         markAttendance
       }}
     >

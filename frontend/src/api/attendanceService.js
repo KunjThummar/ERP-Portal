@@ -11,5 +11,10 @@ export const attendanceService = {
   fetchAttendance: async (employeeId) => {
     const response = await api.get(`/attendance/fetchattendance/${employeeId}`);
     return response.data; // { success, records }
+  },
+
+  fetchAttendanceByDate: async (date) => {
+    const response = await api.get('/attendance/by-date', { params: { date } });
+    return response.data; // { success, date, records }
   }
 };

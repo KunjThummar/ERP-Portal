@@ -9,5 +9,10 @@ export const salaryService = {
   fetchSalaryHistory: async (employeeId) => {
     const response = await api.get(`/employee/fetchsalaryhistory/${employeeId}`);
     return response.data; // { success, salaryHistory }
+  },
+
+  fetchAllSalaries: async () => {
+    const response = await api.get('/employee/fetchallsalaries');
+    return response.data; // { success, salaries }
   }
 };

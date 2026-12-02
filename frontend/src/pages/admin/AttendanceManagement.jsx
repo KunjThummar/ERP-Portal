@@ -6,16 +6,19 @@ import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import Loader from '../../components/ui/Loader';
+import Badge from '../../components/ui/Badge';
 import '../../styles/tables.css';
 import '../../styles/forms.css';
 
 const AttendanceManagement = () => {
   const { employees, fetchEmployees, loading: employeesLoading } = useContext(EmployeeContext);
-  const { markAttendance } = useContext(AttendanceContext);
+  const { markAttendance, fetchAttendanceByDate } = useContext(AttendanceContext);
   
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().substring(0, 10));
   const [attendanceMap, setAttendanceMap] = useState({});
   const [remarksMap, setRemarksMap] = useState({});
+  const [recordedMap, setRecordedMap] = useState({});
+  const [dateLoading, setDateLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const toast = useToast();
 
@@ -23,19 +26,49 @@ const AttendanceManagement = () => {
     fetchEmployees();
   }, [fetchEmployees]);
 
-  // Set default attendance state on loading employees
+  // Load live attendance records for the selected date
   useEffect(() => {
-    if (employees.length > 0) {
-      const defaultAtt = {};
-      const defaultRem = {};
-      employees.forEach((emp) => {
-        defaultAtt[emp._id] = 'Present'; // Default status
-        defaultRem[emp._id] = '';
-      });
-      setAttendanceMap(defaultAtt);
-      setRemarksMap(defaultRem);
-    }
-  }, [employees]);
+    let active = true;
+    const loadDateAttendance = async () => {
+      if (employees.length === 0) return;
+      setDateLoading(true);
+      try {
+        const records = await fetchAttendanceByDate(selectedDate);
+        if (!active) return;
+
+        const recordByEmp = {};
+        records.forEach((rec) => {
+          const empId = typeof rec.employee === 'object' ? rec.employee?._id : rec.employee;
+          if (empId) recordByEmp[empId] = rec;
+        });
+
+        const nextAtt = {};
+        const nextRem = {};
+        const nextRec = {};
+        employees.forEach((emp) => {
+          const saved = recordByEmp[emp._id];
+          nextAtt[emp._id] = saved ? saved.status : 'Present';
+          nextRem[emp._id] = saved ? (saved.remark || '') : '';
+          nextRec[emp._id] = Boolean(saved);
+        });
+
+        setAttendanceMap(nextAtt);
+        setRemarksMap(nextRem);
+        setRecordedMap(nextRec);
+      } catch (err) {
+        if (active) {
+          toast.error(err.message || 'Failed to load attendance for selected date');
+        }
+      } finally {
+        if (active) setDateLoading(false);
+      }
+    };
+
+    loadDateAttendance();
+    return () => {
+      active = false;
+    };
+  }, [employees, selectedDate, fetchAttendanceByDate]);
 
   const handleStatusChange = (employeeId, status) => {
     setAttendanceMap((prev) => ({ ...prev, [employeeId]: status }));
@@ -68,6 +101,11 @@ const AttendanceManagement = () => {
       }));
 
       await markAttendance(records);
+      const updatedRecorded = {};
+      employees.forEach((emp) => {
+        updatedRecorded[emp._id] = true;
+      });
+      setRecordedMap(updatedRecorded);
       toast.success('Attendance records submitted successfully');
     } catch (err) {
       toast.error(err.message || 'Failed to record attendance');
@@ -84,15 +122,22 @@ const AttendanceManagement = () => {
     <Card title="Mark Employee Attendance">
       <form onSubmit={handleSubmit} className="form-container">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-          <div style={{ width: '220px' }}>
-            <Input
-              label="Selected Date"
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              required
-              style={{ marginBottom: 0 }}
-            />
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ width: '220px' }}>
+              <Input
+                label="Selected Date"
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                required
+                style={{ marginBottom: 0 }}
+              />
+            </div>
+            {dateLoading && (
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', paddingBottom: '0.5rem' }}>
+                Loading live records...
+              </span>
+            )}
           </div>
           <Button variant="secondary" onClick={handleSelectAllPresent} type="button">
             ✓ Set All to Present
@@ -106,6 +151,7 @@ const AttendanceManagement = () => {
                 <th>Code</th>
                 <th>Employee Name</th>
                 <th>Department</th>
+                <th>Record State</th>
                 <th>Status</th>
                 <th>Remarks</th>
               </tr>
@@ -116,6 +162,12 @@ const AttendanceManagement = () => {
                   <td>{emp.employeeCode || 'N/A'}</td>
                   <td style={{ fontWeight: 500 }}>{emp.name}</td>
                   <td>{emp.department?.name || 'Unassigned'}</td>
+                  <td>
+                    <Badge
+                      variant={recordedMap[emp._id] ? 'active' : 'pending'}
+                      text={recordedMap[emp._id] ? 'Recorded' : 'Not Marked'}
+                    />
+                  </td>
                   <td>
                     <select
                       className="form-select"

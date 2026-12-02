@@ -144,7 +144,7 @@
 
 /* Main Layout Wrapper */
 .main-wrapper {
-  margin-left: var(--sidebar-width);
+  margin-left: 0;
   margin-top: var(--topbar-height);
   flex-grow: 1;
   padding: 2rem;
@@ -161,6 +161,7 @@
   .topbar {
     width: 100%;
   }
+  .main-content,
   .main-wrapper {
     margin-left: 0;
   }

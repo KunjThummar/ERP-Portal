@@ -4,6 +4,7 @@ const fs = require('fs');
 const express = require('express');
 const app = express();
 const { connectToDatabase } = require('./connectToDatabase')
+const { createAdminIfNotExists } = require('./utils/seedAdmin')
 const authRoute = require('./routes/authRoute')
 const employeeRoute = require('./routes/employeeRoute')
 const adminRoute = require('./routes/adminRoute')
@@ -77,7 +78,12 @@ if (fs.existsSync(frontendDistPath)) {
 }
 
 const PORT = process.env.PORT || 8000;
-connectToDatabase().then(() => {
+connectToDatabase().then(async () => {
+    await createAdminIfNotExists(
+        process.env.ADMIN_EMAIL,
+        process.env.ADMIN_PASSWORD,
+        process.env.ADMIN_NAME
+    );
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });
